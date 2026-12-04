@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Voice 501 Darts Bot</title>
+  <style>
+    :root {
+      --bg: #0b111a;
+      --panel: #131c2b;
+      --panel-alt: #1a2538;
+      --border: #27364f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    button:hover {
+      border-color: var(--muted);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #042f2e;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .segmented button.active {
+      background: var(--panel-alt);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .scoreboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .player-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .player-card.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(16, 185, 129, 0.12);
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .player-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .turn-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .active-turn .turn-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .score-display {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -2px;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .checkout-hint {
+      min-height: 24px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .checkout-hint.hidden {
+      visibility: hidden;
+    }
+
+    .visit-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .slot-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .slot-box strong {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .slot-box.sum strong {
+      color: var(--accent);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .voice-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mic-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .mic-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mic-btn.listening {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent);
+      animation: pulse 1.4s infinite;
+    }
+
+    .mic-btn.speaking {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--info);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .transcript-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .status-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .heard-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .manual-pad {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .manual-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .manual-input-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chips button {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .log-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      flex: 1;
+      min-height: 140px;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border-left: 3px solid var(--border);
+    }
+
+    .log-entry.player { border-left-color: var(--accent); }
+    .log-entry.bot { border-left-color: var(--info); }
+    .log-entry.bust { border-left-color: var(--danger); color: #fecaca; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .diag-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .field-group label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error { border-color: var(--danger); background: #450a0a; }
+    .toast.success { border-color: var(--accent); background: #064e3b; }
+    .toast.warn { border-color: var(--warn); background: #451a03; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>🎯 VOICE 501 DARTS</h1>
+      <span class="badge">DOUBLE OUT</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="segmented" role="group" aria-label="Scoring Mode">
+        <button id="mode-seq-btn" class="active" type="button">Sequential Darts</button>
+        <button id="mode-tot-btn" type="button">Total Score</button>
+      </div>
+
+      <select id="bot-level" aria-label="Bot Difficulty">
+        <option value="45">Bot: Pub (~45)</option>
+        <option value="65" selected>Bot: Club (~65)</option>
+        <option value="82">Bot: County (~82)</option>
+        <option value="98">Bot: Pro (~98)</option>
+      </select>
+
+      <button id="setup-btn" type="button">🎙️ Mic &amp; Voice Setup</button>
+      <button id="start-btn" class="primary" type="button">Start Match</button>
+    </div>
+  </header>
+
+  <section class="scoreboard">
+    <!-- Player Card -->
+    <div id="player-card" class="player-card active-turn">
+      <div class="player-header">
+        <div class="player-name"><span class="turn-dot"></span> YOU</div>
+        <span id="player-legs" class="badge">Legs: 0</span>
+      </div>
+      <div id="player-score" class="score-display">501</div>
+      <div id="player-checkout" class="checkout-hint hidden">Checkout: —</div>
+
+      <div class="visit-slots">
+        <div class="slot-box"><span>Dart 1</span><strong id="p-d1">—</strong></div>
+        <div class="slot-box"><span>Dart 2</span><strong id="p-d2">—</strong></div>
+        <div class="slot-box"><span>Dart 3</span><strong id="p-d3">—</strong></div>
+        <div class="slot-box sum"><span>Visit</span><strong id="p-sum">0</strong></div>
+      </div>
+
+      <div class="stats-row">
+        <span>3-Dart Avg: <strong id="player-avg">0.0</strong></span>
+        <span>Darts: <strong id="player-darts">0</strong></span>
+        <span>Last Visit: <strong id="player-last">—</strong></span>
+      </div>
+    </div>
+
+    <!-- Bot Card -->
+    <div id="bot-card" class="player-card">
+      <div class="player-header">
+        <div class="player-name"><span class="turn-dot"></span> DARTS BOT</div>
+        <span id="bot-legs" class="badge">Legs: 0</span>
+      </div>
+      <div id="bot-score" class="score-display">501</div>
+      <div id="bot-checkout" class="checkout-hint hidden">Checkout: —</div>
+
+      <div class="visit-slots">
+        <div class="slot-box"><span>Dart 1</span><strong id="b-d1">—</strong></div>
+        <div class="slot-box"><span>Dart 2</span><strong id="b-d2">—</strong></div>
+        <div class="slot-box"><span>Dart 3</span><strong id="b-d3">—</strong></div>
+        <div class="slot-box sum"><span>Visit</span><strong id="b-sum">0</strong></div>
+      </div>
+
+      <div class="stats-row">
+        <span>3-Dart Avg: <strong id="bot-avg">0.0</strong></span>
+        <span>Darts: <strong id="bot-darts">0</strong></span>
+        <span>Last Visit: <strong id="bot-last">—</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="voice-bar">
+    <div class="mic-status-wrap">
+      <button id="mic-toggle-btn" class="mic-btn" type="button" title="Toggle Microphone">🎤</button>
+      <div class="transcript-box">
+        <span id="mic-status-text" class="status-label">Ready — Tap Start Match</span>
+        <span id="heard-transcript" class="heard-text">Say single darts ("T20", "D16", "Bull") or "Total 60"</span>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <button id="undo-btn" type="button">↩ Undo</button>
+      <button id="checkout-btn" type="button">💡 Checkout</button>
+    </div>
+  </section>
+
+  <section class="manual-pad">
+    <div class="manual-input-row">
+      <input id="manual-input" type="text" placeholder="Type dart or score (e.g. T20, D16, Bull, or Total 85)..." />
+      <button id="manual-submit-btn" class="primary" type="button">Enter</button>
+    </div>
+    <div class="quick-chips" id="quick-chips">
+      <button type="button" data-cmd="T20">T20 (60)</button>
+      <button type="button" data-cmd="20">S20 (20)</button>
+      <button type="button" data-cmd="T19">T19 (57)</button>
+      <button type="button" data-cmd="19">S19 (19)</button>
+      <button type="button" data-cmd="Bull">Bull (50)</button>
+      <button type="button" data-cmd="25">25</button>
+      <button type="button" data-cmd="D16">D16 (32)</button>
+      <button type="button" data-cmd="D20">D20 (40)</button>
+      <button type="button" data-cmd="Miss">Miss (0)</button>
+      <button type="button" data-cmd="Total 60">Total 60</button>
+      <button type="button" data-cmd="Total 100">Total 100</button>
+    </div>
+  </section>
+
+  <section class="log-panel" id="match-log" aria-live="polite">
+    <div class="log-entry">Welcome to Voice 501 Darts. Tap <strong>Start Match</strong> to begin.</div>
+  </section>
+
+  <!-- Mic & Voice Setup Modal -->
+  <div id="setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="modal">
+      <h2 id="setup-title">
+        <span>🎙️ Mic &amp; Voice Setup</span>
+        <button id="close-setup-btn" type="button">✕</button>
+      </h2>
+
+      <div id="diag-output" class="diag-box">Checking browser &amp; microphone environment...</div>
+
+      <div class="controls-row">
+        <button id="req-mic-btn" class="primary" type="button">Request / Test Microphone</button>
+        <button id="test-tts-btn" type="button">🔊 Test Caller Voice</button>
+      </div>
+
+      <div class="field-group">
+        <label for="listen-mode-select">Listening Mode</label>
+        <select id="listen-mode-select">
+          <option value="continuous">Continuous (Hands-Free)</option>
+          <option value="ptt">Push-to-Talk (Tap Mic Each Turn)</option>
+          <option value="manual">Manual Touch / Keyboard Only</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="lang-select">Speech Recognition Accent</label>
+        <select id="lang-select">
+          <option value="en-GB" selected>English (UK)</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-AU">English (AU)</option>
+          <option value="en-IE">English (IE)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="voice-select">Caller TTS Voice</label>
+        <select id="voice-select"></select>
+      </div>
+
+      <div class="field-group">
+        <label for="rate-range">Caller Speed: <span id="rate-val">1.05x</span></label>
+        <input id="rate-range" type="range" min="0.8" max="1.3" step="0.05" value="1.05" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // --- Checkouts Table (Key common routes up to 170) ---
+      const CHECKOUTS = {
+        170: "T20 T20 Bull", 167: "T20 T19 Bull", 164: "T20 T18 Bull", 161: "T20 T17 Bull",
+        160: "T20 T20 D20", 158: "T20 T20 D19", 157: "T20 T19 D20", 156: "T20 T20 D18",
+        155: "T20 T19 D19", 154: "T20 T18 D20", 153: "T20 T19 D18", 152: "T20 T20 D16",
+        151: "T20 T17 D20", 150: "T20 T18 D18", 149: "T20 T19 D16", 148: "T20 T16 D20",
+        147: "T20 T17 D18", 146: "T20 T18 D16", 145: "T20 T15 D20", 144: "T20 T20 D12",
+        143: "T20 T17 D16", 142: "T20 T14 D20", 141: "T20 T19 D12", 140: "T20 T20 D10",
+        139: "T19 T14 D20", 138: "T20 T18 D12", 137: "T20 T19 D10", 136: "T20 T20 D8",
+        135: "Bull T15 D20", 134: "T20 T14 D16", 133: "T20 T19 D8", 132: "Bull Bull D16",
+        131: "T20 T13 D16", 130: "T20 T20 D5", 129: "T19 T16 D12", 128: "T18 T14 D16",
+        127: "T20 T17 D8", 126: "T19 T19 D6", 125: "25 T20 D20", 124: "T20 T16 D8",
+        123: "T19 T16 D9", 122: "T18 T20 D4", 121: "T20 T11 D14", 120: "T20 20 D20",
+        119: "T19 T12 D13", 118: "T20 18 D20", 117: "T20 17 D20", 116: "T20 16 D20",
+        115: "T20 15 D20", 114: "T20 14 D20", 113: "T20 13 D20", 112: "T20 12 D20",
+        111: "T20 19 D16", 110: "T20 10 D20", 109: "T20 9 D20", 108: "T20 16 D16",
+        107: "T19 10 D20", 106: "T20 6 D20", 105: "T20 13 D16", 104: "T18 10 D20",
+        103: "T20 3 D20", 102: "T20 10 D16", 101: "T17 10 D20", 100: "T20 D20",
+        99: "T19 10 D16", 98: "T20 D19", 97: "T19 D20", 96: "T20 D18", 95: "T19 D19",
+        94: "T18 D20", 93: "T19 D18", 92: "T20 D16", 91: "T17 D20", 90: "T20 D15",
+        89: "T19 D16", 88: "T16 D20", 87: "T17 D18", 86: "T18 D16", 85: "T15 D20",
+        84: "T20 D12", 83: "T17 D16", 82: "Bull D16", 81: "T19 D12", 80: "T20 D10",
+        79: "T13 D20", 78: "T18 D12", 77: "T19 D10", 76: "T20 D8", 75: "T17 D12",
+        74: "T14 D16", 73: "T19 D8", 72: "T16 D12", 71: "T13 D16", 70: "T10 D20",
+        69: "T15 D12", 68: "T20 D4", 67: "T17 D8", 66: "T10 D18", 65: "25 D20",
+        64: "T16 D8", 63: "T13 D12", 62: "T10 D16", 61: "25 D18", 60: "20 D20",
+        59: "19 D20", 58: "18 D20", 57: "17 D20", 56: "16 D20", 55: "15 D20",
+        54: "14 D20", 53: "13 D20", 52: "12 D20", 51: "11 D20", 50: "Bull",
+        49: "9 D20", 48: "16 D16", 47: "15 D16", 46: "6 D20", 45: "13 D16",
+        44: "12 D16", 43: "11 D16", 42: "10 D16", 41: "9 D16", 40: "D20",
+        38: "D19", 36: "D18", 34: "D17", 32: "D16", 30: "D15", 28: "D14",
+        26: "D13", 24: "D12", 22: "D11", 20: "D10", 18: "D9", 16: "D8",
+        14: "D7", 12: "D6", 10: "D5", 8: "D4", 6: "D3", 4: "D2", 2: "D1"
+      };
+
+      const IMPOSSIBLE_3_DART_SCORES = new Set([179, 178, 176, 175, 173, 172, 169, 166, 163]);
+      const BOGEY_CHECKOUTS = new Set([169, 168, 166, 165, 163, 162, 159]);
+
+      // --- State ---
+      const state = {
+        active: false,
+        turn: "player", // 'player' | 'bot'
+        inputMode: "sequential", // 'sequential' | 'total'
+        listenMode: localStorage.getItem("darts_listen_mode") || "continuous",
+        lang: localStorage.getItem("darts_lang") || "en-GB",
+        voiceURI: localStorage.getItem("darts_voice_uri") || "",
+        rate: parseFloat(localStorage.getItem("darts_rate") || "1.05"),
+        player: {
+          score: 501,
+          visitStartScore: 501,
+          currentDarts: [],
+          dartsThrown: 0,
+          pointsScored: 0,
+          lastVisit: "—",
+          legs: 0
+        },
+        bot: {
+          score: 501,
+          currentDarts: [],
+          dartsThrown: 0,
+          pointsScored: 0,
+          lastVisit: "—",
+          legs: 0
+        },
+        history: [],
+        isSpeaking: false,
+        isListening: false,
+        shouldListen: false
+      };
+
+      // --- Elements ---
+      const els = {
+        modeSeqBtn: document.getElementById("mode-seq-btn"),
+        modeTotBtn: document.getElementById("mode-tot-btn"),
+        botLevel: document.getElementById("bot-level"),
+        setupBtn: document.getElementById("setup-btn"),
+        startBtn: document.getElementById("start-btn"),
+        playerCard: document.getElementById("player-card"),
+        botCard: document.getElementById("bot-card"),
+        playerScore: document.getElementById("player-score"),
+        botScore: document.getElementById("bot-score"),
+        playerCheckout: document.getElementById("player-checkout"),
+        botCheckout: document.getElementById("bot-checkout"),
+        playerLegs: document.getElementById("player-legs"),
+        botLegs: document.getElementById("bot-legs"),
+        playerAvg: document.getElementById("player-avg"),
+        botAvg: document.getElementById("bot-avg"),
+        playerDarts: document.getElementById("player-darts"),
+        botDarts: document.getElementById("bot-darts"),
+        playerLast: document.getElementById("player-last"),
+        botLast: document.getElementById("bot-last"),
+        pD1: document.getElementById("p-d1"),
+        pD2: document.getElementById("p-d2"),
+        pD3: document.getElementById("p-d3"),
+        pSum: document.getElementById("p-sum"),
+        bD1: document.getElementById("b-d1"),
+        bD2: document.getElementById("b-d2"),
+        bD3: document.getElementById("b-d3"),
+        bSum: document.getElementById("b-sum"),
+        micToggleBtn: document.getElementById("mic-toggle-btn"),
+        micStatusText: document.getElementById("mic-status-text"),
+        heardTranscript: document.getElementById("heard-transcript"),
+        undoBtn: document.getElementById("undo-btn"),
+        checkoutBtn: document.getElementById("checkout-btn"),
+        manualInput: document.getElementById("manual-input"),
+        manualSubmitBtn: document.getElementById("manual-submit-btn"),
+        quickChips: document.getElementById("quick-chips"),
+        matchLog: document.getElementById("match-log"),
+        setupModal: document.getElementById("setup-modal"),
+        closeSetupBtn: document.getElementById("close-setup-btn"),
+        diagOutput: document.getElementById("diag-output"),
+        reqMicBtn: document.getElementById("req-mic-btn"),
+        testTtsBtn: document.getElementById("test-tts-btn"),
+        listenModeSelect: document.getElementById("listen-mode-select"),
+        langSelect: document.getElementById("lang-select"),
+        voiceSelect: document.getElementById("voice-select"),
+        rateRange: document.getElementById("rate-range"),
+        rateVal: document.getElementById("rate-val"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg, type = "info", duration = 3200) {
+        if (!els.toast) return;
+        els.toast.textContent = msg;
+        els.toast.className = `toast show ${type}`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.className = "toast";
+        }, duration);
+      }
+
+      function addLog(text, cls = "") {
+        const div = document.createElement("div");
+        div.className = `log-entry ${cls}`;
+        div.textContent = text;
+        els.matchLog.prepend(div);
+      }
+
+      // --- Speech Synthesis & Recognition ---
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let selectedVoice = null;
+
+      function populateVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        els.voiceSelect.innerHTML = "";
+        voices.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.voiceURI === state.voiceURI) opt.selected = true;
+          els.voiceSelect.appendChild(opt);
+        });
+        selectedVoice =
+          voices.find((v) => v.voiceURI === state.voiceURI) ||
+          voices.find((v) => v.lang.startsWith("en-GB")) ||
+          voices.find((v) => v.lang.startsWith("en")) ||
+          null;
+      }
+
+      if ("speechSynthesis" in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function updateMicUI() {
+        els.micToggleBtn.classList.remove("listening", "speaking");
+        if (state.isSpeaking) {
+          els.micToggleBtn.classList.add("speaking");
+          els.micStatusText.textContent = "Caller Speaking...";
+        } else if (state.isListening) {
+          els.micToggleBtn.classList.add("listening");
+          els.micStatusText.textContent = "Listening — Call Your Score";
+        } else if (state.listenMode === "manual") {
+          els.micStatusText.textContent = "Manual Mode — Use Buttons or Input";
+        } else if (state.active && state.turn === "player") {
+          els.micStatusText.textContent = "Mic Paused — Tap 🎤 to Speak";
+        } else if (state.active && state.turn === "bot") {
+          els.micStatusText.textContent = "Bot Throwing...";
+        } else {
+          els.micStatusText.textContent = "Ready — Tap Start Match";
+        }
+      }
+
+      function stopListening() {
+        state.shouldListen = false;
+        state.isListening = false;
+        if (recognition) {
+          try { recognition.abort(); } catch (e) {}
+        }
+        updateMicUI();
+      }
+
+      function startListening() {
+        if (!SpeechRecognition) {
+          showToast("Speech recognition not supported in this browser.", "warn");
+          return;
+        }
+        if (state.listenMode === "manual" || state.isSpeaking) return;
+        if (!recognition) initRecognition();
+
+        state.shouldListen = true;
+        try {
+          recognition.lang = state.lang;
+          recognition.start();
+        } catch (e) {
+          // Already started
+        }
+      }
+
+      function speakCaller(text, onDone) {
+        if (!("speechSynthesis" in window)) {
+          if (onDone) onDone();
+          return;
+        }
+        stopListening();
+        window.speechSynthesis.cancel();
+        state.isSpeaking = true;
+        updateMicUI();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        if (selectedVoice) utter.voice = selectedVoice;
+        utter.rate = state.rate;
+
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          state.isSpeaking = false;
+          updateMicUI();
+          if (onDone) onDone();
+        };
+
+        utter.onend = finish;
+        utter.onerror = finish;
+        setTimeout(finish, Math.max(2200, text.length * 85));
+        window.speechSynthesis.speak(utter);
+      }
+
+      function initRecognition() {
+        if (!SpeechRecognition) return;
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 3;
+
+        recognition.onstart = () => {
+          state.isListening = true;
+          updateMicUI();
+        };
+
+        recognition.onresult = (event) => {
+          const results = event.results[event.results.length - 1];
+          const transcripts = [];
+          for (let i = 0; i < results.length; i++) {
+            transcripts.push(results[i].transcript.trim());
+          }
+          els.heardTranscript.textContent = `Heard: "${transcripts[0]}"`;
+          handleVoiceTranscripts(transcripts);
+        };
+
+        recognition.onerror = (event) => {
+          state.isListening = false;
+          updateMicUI();
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            state.shouldListen = false;
+            showToast("Mic blocked by browser/sandbox. Check Mic & Voice Setup.", "error", 4500);
+          } else if (event.error !== "no-speech" && event.error !== "aborted") {
+            showToast(`Mic error: ${event.error}`, "warn");
+          }
+        };
+
+        recognition.onend = () => {
+          state.isListening = false;
+          updateMicUI();
+          if (
+            state.shouldListen &&
+            state.active &&
+            state.turn === "player" &&
+            !state.isSpeaking &&
+            state.listenMode === "continuous"
+          ) {
+            setTimeout(() => {
+              if (state.shouldListen && !state.isSpeaking && state.turn === "player") {
+                startListening();
+              }
+            }, 250);
+          }
+        };
+      }
+
+      // --- Word-to-Number & Darts Parsing ---
+      const WORD_NUMS = {
+        zero: 0, nil: 0, miss: 0, one: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4,
+        five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+        thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+        nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70,
+        eighty: 80, ninety: 90, hundred: 100
+      };
+
+      function parseSpokenNumber(str) {
+        const clean = str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim();
+        const digitMatch = clean.match(/\b(\d{1,3})\b/);
+        if (digitMatch) return parseInt(digitMatch[1], 10);
+
+        const tokens = clean.split(/\s+/);
+        let total = 0;
+        let current = 0;
+        let found = false;
+        for (const t of tokens) {
+          if (t === "and") continue;
+          if (WORD_NUMS[t] !== undefined) {
+            found = true;
+            const val = WORD_NUMS[t];
+            if (val === 100) {
+              current = (current || 1) * 100;
+            } else {
+              current += val;
+            }
+          }
+        }
+        total += current;
+        return found ? total : null;
+      }
+
+      function parseSingleDart(raw) {
+        const s = raw.toLowerCase().trim();
+        if (/\b(miss|zero|nil|0|bounce|out)\b/.test(s)) {
+          return { label: "Miss", value: 0, isDouble: false };
+        }
+        if (/\b(bull|bullseye|double 25|50)\b/.test(s) && !/outer|single|25\b/.test(s.replace("double 25", ""))) {
+          return { label: "Bull", value: 50, isDouble: true };
+        }
+        if (/\b(25|outer|outer bull|single bull)\b/.test(s)) {
+          return { label: "25", value: 25, isDouble: false };
+        }
+
+        let mult = 1;
+        let prefix = "S";
+        if (/\b(t|treble|triple)\b/.test(s) || /^t\d+/.test(s)) {
+          mult = 3;
+          prefix = "T";
+        } else if (/\b(d|double)\b/.test(s) || /^d\d+/.test(s)) {
+          mult = 2;
+          prefix = "D";
+        }
+
+        const stripped = s.replace(/^(t|d|s)(?=\d)/, "");
+        const num = parseSpokenNumber(stripped);
+        if (num !== null && num >= 1 && num <= 20) {
+          return {
+            label: `${prefix}${num}`,
+            value: num * mult,
+            isDouble: mult === 2
+          };
+        }
+        return null;
+      }
+
+      function handleVoiceTranscripts(transcripts) {
+        for (const t of transcripts) {
+          if (processCommand(t)) return;
+        }
+        showToast(`Didn't catch a valid dart or score: "${transcripts[0]}"`, "warn");
+      }
+
+      function processCommand(rawText) {
+        const lower = rawText.toLowerCase().trim();
+        if (!lower) return false;
+
+        if (/\b(undo|correction|mistake)\b/.test(lower)) {
+          undoLastTurn();
+          return true;
+        }
+        if (/\b(checkout|outshot|what do i need)\b/.test(lower)) {
+          announceCheckout();
+          return true;
+        }
+        if (/\b(new game|restart|start match)\b/.test(lower)) {
+          startNewMatch();
+          return true;
+        }
+
+        if (!state.active) {
+          showToast("Tap Start Match first.", "warn");
+          return true;
+        }
+        if (state.turn !== "player") {
+          showToast("Wait for the bot to finish its throw.", "warn");
+          return true;
+        }
+
+        const isTotalPrefixed = /^total\b/.test(lower);
+        if (isTotalPrefixed || state.inputMode === "total") {
+          const numStr = lower.replace(/^total\b/, "").trim();
+          const score = /\b(no score|bust|zero|nil)\b/.test(numStr) ? 0 : parseSpokenNumber(numStr);
+          if (score !== null && score >= 0 && score <= 180) {
+            recordPlayerVisitTotal(score);
+            return true;
+          }
+          return false;
+        }
+
+        const dart = parseSingleDart(lower);
+        if (dart) {
+          recordPlayerSingleDart(dart);
+          return true;
+        }
+
+        return false;
+      }
+
+      // --- Game Engine ---
+      function saveHistorySnapshot() {
+        state.history.push(JSON.stringify({
+          turn: state.turn,
+          player: state.player,
+          bot: state.bot
+        }));
+        if (state.history.length > 30) state.history.shift();
+      }
+
+      function getCheckoutHint(score) {
+        if (score > 170 || score < 2 || BOGEY_CHECKOUTS.has(score)) return null;
+        return CHECKOUTS[score] || null;
+      }
+
+      function renderUI() {
+        els.playerScore.textContent = state.player.score;
+        els.botScore.textContent = state.bot.score;
+
+        els.playerLegs.textContent = `Legs: ${state.player.legs}`;
+        els.botLegs.textContent = `Legs: ${state.bot.legs}`;
+
+        const pAvg = state.player.dartsThrown
+          ? ((state.player.pointsScored / state.player.dartsThrown) * 3).toFixed(1)
+          : "0.0";
+        const bAvg = state.bot.dartsThrown
+          ? ((state.bot.pointsScored / state.bot.dartsThrown) * 3).toFixed(1)
+          : "0.0";
+
+        els.playerAvg.textContent = pAvg;
+        els.botAvg.textContent = bAvg;
+        els.playerDarts.textContent = state.player.dartsThrown;
+        els.botDarts.textContent = state.bot.dartsThrown;
+        els.playerLast.textContent = state.player.lastVisit;
+        els.botLast.textContent = state.bot.lastVisit;
+
+        const pd = state.player.currentDarts;
+        els.pD1.textContent = pd[0] ? pd[0].label : "—";
+        els.pD2.textContent = pd[1] ? pd[1].label : "—";
+        els.pD3.textContent = pd[2] ? pd[2].label : "—";
+        els.pSum.textContent = pd.reduce((a, b) => a + b.value, 0);
+
+        const bd = state.bot.currentDarts;
+        els.bD1.textContent = bd[0] ? bd[0].label : "—";
+        els.bD2.textContent = bd[1] ? bd[1].label : "—";
+        els.bD3.textContent = bd[2] ? bd[2].label : "—";
+        els.bSum.textContent = bd.reduce((a, b) => a + b.value, 0);
+
+        const pOut = getCheckoutHint(state.player.score);
+        if (pOut) {
+          els.playerCheckout.textContent = `Checkout: ${pOut}`;
+          els.playerCheckout.classList.remove("hidden");
+        } else {
+          els.playerCheckout.classList.add("hidden");
+        }
+
+        const bOut = getCheckoutHint(state.bot.score);
+        if (bOut) {
+          els.botCheckout.textContent = `Checkout: ${bOut}`;
+          els.botCheckout.classList.remove("hidden");
+        } else {
+          els.botCheckout.classList.add("hidden");
+        }
+
+        els.playerCard.classList.toggle("active-turn", state.active && state.turn === "player");
+        els.botCard.classList.toggle("active-turn", state.active && state.turn === "bot");
+        updateMicUI();
+      }
+
+      function startNewMatch() {
+        state.active = true;
+        state.turn = "player";
+        state.history = [];
+        state.player.score = 501;
+        state.player.visitStartScore = 501;
+        state.player.currentDarts = [];
+        state.player.dartsThrown = 0;
+        state.player.pointsScored = 0;
+        state.player.lastVisit = "—";
+
+        state.bot.score = 501;
+        state.bot.currentDarts = [];
+        state.bot.dartsThrown = 0;
+        state.bot.pointsScored = 0;
+        state.bot.lastVisit = "—";
+
+        els.matchLog.innerHTML = "";
+        addLog("Game on! 501, double out. You throw first.", "player");
+        renderUI();
+
+        speakCaller("Game on! 501. You throw first.", () => {
+          if (state.listenMode === "continuous") startListening();
+        });
+      }
+
+      function recordPlayerSingleDart(dart) {
+        saveHistorySnapshot();
+        if (state.player.currentDarts.length === 0) {
+          state.player.visitStartScore = state.player.score;
+        }
+
+        const newScore = state.player.score - dart.value;
+        state.player.currentDarts.push(dart);
+        state.player.dartsThrown += 1;
+
+        if (newScore < 0 || newScore === 1 || (newScore === 0 && !dart.isDouble)) {
+          const dartsUsed = state.player.currentDarts.length;
+          state.player.dartsThrown += (3 - dartsUsed);
+          state.player.score = state.player.visitStartScore;
+          state.player.lastVisit = "BUST";
+          state.player.currentDarts = [];
+          addLog(`You threw ${dart.label} — BUST! Back to ${state.player.score}.`, "bust");
+          state.turn = "bot";
+          renderUI();
+          speakCaller(`No score, bust! You require ${state.player.score}.`, () => scheduleBotTurn());
+          return;
+        }
+
+        state.player.score = newScore;
+
+        if (newScore === 0 && dart.isDouble) {
+          const visitTotal = state.player.visitStartScore;
+          state.player.pointsScored += visitTotal;
+          state.player.lastVisit = visitTotal;
+          state.player.legs += 1;
+          state.active = false;
+          addLog(`GAME SHOT! You checked out ${visitTotal} on ${dart.label}!`, "player");
+          renderUI();
+          speakCaller(`Game shot, and the leg! Checked out on ${dart.label}.`);
+          return;
+        }
+
+        if (state.player.currentDarts.length === 3) {
+          const visitTotal = state.player.currentDarts.reduce((a, b) => a + b.value, 0);
+          state.player.pointsScored += visitTotal;
+          state.player.lastVisit = visitTotal;
+          const summary = state.player.currentDarts.map((d) => d.label).join(", ");
+          state.player.currentDarts = [];
+          addLog(`You scored ${visitTotal} (${summary}). Remaining: ${state.player.score}`, "player");
+          state.turn = "bot";
+          renderUI();
+          speakCaller(`${visitTotal}. You require ${state.player.score}.`, () => scheduleBotTurn());
+        } else {
+          renderUI();
+          if (state.listenMode === "continuous") startListening();
+        }
+      }
+
+      function recordPlayerVisitTotal(total) {
+        if (IMPOSSIBLE_3_DART_SCORES.has(total) || total < 0 || total > 180) {
+          showToast(`${total} is not a valid 3-dart score.`, "warn");
+          return;
+        }
+        saveHistorySnapshot();
+        const startScore = state.player.currentDarts.length > 0
+          ? state.player.visitStartScore
+          : state.player.score;
+
+        const remainingDarts = 3 - state.player.currentDarts.length;
+        state.player.dartsThrown += remainingDarts;
+        state.player.currentDarts = [];
+
+        const newScore = startScore - total;
+        if (newScore < 0 || newScore === 1 || (newScore === 0 && BOGEY_CHECKOUTS.has(startScore))) {
+          state.player.score = startScore;
+          state.player.lastVisit = "BUST";
+          addLog(`Total ${total} — BUST! Back to ${startScore}.`, "bust");
+          state.turn = "bot";
+          renderUI();
+          speakCaller(`No score, bust! You require ${startScore}.`, () => scheduleBotTurn());
+          return;
+        }
+
+        state.player.score = newScore;
+        state.player.pointsScored += total;
+        state.player.lastVisit = total;
+
+        if (newScore === 0) {
+          state.player.legs += 1;
+          state.active = false;
+          addLog(`GAME SHOT! You checked out ${total}!`, "player");
+          renderUI();
+          speakCaller(`Game shot, and the leg! ${total} checkout.`);
+          return;
+        }
+
+        addLog(`You scored ${total}. Remaining: ${state.player.score}`, "player");
+        state.turn = "bot";
+        renderUI();
+        speakCaller(`${total}. You require ${state.player.score}.`, () => scheduleBotTurn());
+      }
+
+      function scheduleBotTurn() {
+        if (!state.active || state.turn !== "bot") return;
+        setTimeout(executeBotTurn, 650);
+      }
+
+      function executeBotTurn() {
+        if (!state.active || state.turn !== "bot") return;
+        const targetAvg = parseInt(els.botLevel.value, 10) || 65;
+        const startScore = state.bot.score;
+        let rem = startScore;
+        const darts = [];
+
+        for (let i = 0; i < 3; i++) {
+          state.bot.dartsThrown += 1;
+          const throwResult = simulateBotDart(rem, targetAvg);
+          darts.push(throwResult);
+          const nextRem = rem - throwResult.value;
+
+          if (nextRem < 0 || nextRem === 1 || (nextRem === 0 && !throwResult.isDouble)) {
+            state.bot.dartsThrown += (2 - i);
+            state.bot.currentDarts = darts;
+            state.bot.score = startScore;
+            state.bot.lastVisit = "BUST";
+            addLog(`Bot threw ${darts.map(d => d.label).join(", ")} — BUST!`, "bust");
+            state.turn = "player";
+            renderUI();
+            speakCaller(`Bot busts, still on ${startScore}. Your throw, you require ${state.player.score}.`, () => {
+              state.bot.currentDarts = [];
+              renderUI();
+              if (state.listenMode === "continuous") startListening();
+            });
+            return;
+          }
+
+          rem = nextRem;
+          if (rem === 0 && throwResult.isDouble) {
+            state.bot.currentDarts = darts;
+            state.bot.score = 0;
+            state.bot.pointsScored += startScore;
+            state.bot.lastVisit = startScore;
+            state.bot.legs += 1;
+            state.active = false;
+            addLog(`GAME SHOT! Bot checked out ${startScore} (${darts.map(d => d.label).join(", ")}).`, "bot");
+            renderUI();
+            speakCaller(`Game shot to the bot! Checked out ${startScore}.`);
+            return;
+          }
+        }
+
+        const visitTotal = startScore - rem;
+        state.bot.currentDarts = darts;
+        state.bot.score = rem;
+        state.bot.pointsScored += visitTotal;
+        state.bot.lastVisit = visitTotal;
+        addLog(`Bot scored ${visitTotal} (${darts.map(d => d.label).join(", ")}). Remaining: ${rem}`, "bot");
+        state.turn = "player";
+        renderUI();
+
+        speakCaller(
+          `Bot scores ${visitTotal}, leaving ${rem}. You require ${state.player.score}.`,
+          () => {
+            state.bot.currentDarts = [];
+            renderUI();
+            if (state.listenMode === "continuous") startListening();
+          }
+        );
+      }
+
+      function simulateBotDart(rem, targetAvg) {
+        const hitRate = Math.min(0.75, Math.max(0.18, targetAvg / 135));
+        if (rem <= 40 && rem % 2 === 0) {
+          const target = rem / 2;
+          if (Math.random() < hitRate * 0.7) {
+            return { label: `D${target}`, value: rem, isDouble: true };
+          }
+          if (Math.random() < 0.5) {
+            return { label: `S${target}`, value: target, isDouble: false };
+          }
+          return { label: "Miss", value: 0, isDouble: false };
+        }
+        if (rem === 50) {
+          if (Math.random() < hitRate * 0.45) {
+            return { label: "Bull", value: 50, isDouble: true };
+          }
+          return { label: "25", value: 25, isDouble: false };
+        }
+        if (rem > 40 && rem <= 60) {
+          const needed = rem - 40;
+          if (needed <= 20 && Math.random() < hitRate) {
+            return { label: `S${needed}`, value: needed, isDouble: false };
+          }
+        }
+
+        const r = Math.random();
+        if (r < hitRate * 0.68) return { label: "T20", value: 60, isDouble: false };
+        if (r < hitRate * 0.68 + 0.45) return { label: "S20", value: 20, isDouble: false };
+        if (r < 0.85) return { label: "S5", value: 5, isDouble: false };
+        return { label: "S1", value: 1, isDouble: false };
+      }
+
+      function undoLastTurn() {
+        if (state.history.length === 0) {
+          showToast("Nothing to undo.", "warn");
+          return;
+        }
+        const prev = JSON.parse(state.history.pop());
+        state.turn = prev.turn;
+        state.player = prev.player;
+        state.bot = prev.bot;
+        state.active = true;
+        addLog("Correction applied — reverted last entry.", "player");
+        renderUI();
+        speakCaller(`Correction. You require ${state.player.score}.`, () => {
+          if (state.listenMode === "continuous") startListening();
+        });
+      }
+
+      function announceCheckout() {
+        const hint = getCheckoutHint(state.player.score);
+        if (hint) {
+          showToast(`Checkout for ${state.player.score}: ${hint}`, "info", 4000);
+          speakCaller(`You require ${state.player.score}. ${hint}.`, () => {
+            if (state.listenMode === "continuous" && state.active) startListening();
+          });
+        } else {
+          speakCaller(`You require ${state.player.score}. No checkout available.`, () => {
+            if (state.listenMode === "continuous" && state.active) startListening();
+          });
+        }
+      }
+
+      // --- Diagnostics & Settings Modal ---
+      async function runDiagnostics() {
+        const isSecure = window.isSecureContext;
+        const isFramed = window.self !== window.top || location.protocol === "blob:";
+        const hasSR = Boolean(SpeechRecognition);
+        let permState = "unknown";
+        if (navigator.permissions && navigator.permissions.query) {
+          try {
+            const res = await navigator.permissions.query({ name: "microphone" });
+            permState = res.state;
+          } catch (e) {}
+        }
+
+        els.diagOutput.innerHTML = `
+          <strong>Environment Check:</strong><br>
+          • Secure HTTPS Context: <strong>${isSecure ? "Yes" : "No (Required for Mic)"}</strong><br>
+          • Sandboxed Preview / Frame: <strong>${isFramed ? "Yes (May block mic)" : "No (Top-level page)"}</strong><br>
+          • Speech Recognition API: <strong>${hasSR ? "Available" : "Not supported"}</strong><br>
+          • Microphone Permission: <strong>${permState.toUpperCase()}</strong>
+        `;
+      }
+
+      // --- Event Listeners ---
+      els.modeSeqBtn.addEventListener("click", () => {
+        state.inputMode = "sequential";
+        els.modeSeqBtn.classList.add("active");
+        els.modeTotBtn.classList.remove("active");
+        showToast("Sequential Darts mode active");
+      });
+
+      els.modeTotBtn.addEventListener("click", () => {
+        state.inputMode = "total";
+        els.modeTotBtn.classList.add("active");
+        els.modeSeqBtn.classList.remove("active");
+        showToast("Total Score mode active");
+      });
+
+      els.startBtn.addEventListener("click", startNewMatch);
+      els.undoBtn.addEventListener("click", undoLastTurn);
+      els.checkoutBtn.addEventListener("click", announceCheckout);
+
+      els.micToggleBtn.addEventListener("click", () => {
+        if (state.isListening) {
+          stopListening();
+        } else {
+          startListening();
+        }
+      });
+
+      els.manualSubmitBtn.addEventListener("click", () => {
+        const val = els.manualInput.value.trim();
+        if (!val) return;
+        els.manualInput.value = "";
+        if (!processCommand(val)) {
+          showToast(`Invalid input: "${val}"`, "warn");
+        }
+      });
+
+      els.manualInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") els.manualSubmitBtn.click();
+      });
+
+      els.quickChips.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-cmd]");
+        if (!btn) return;
+        processCommand(btn.dataset.cmd);
+      });
+
+      els.setupBtn.addEventListener("click", () => {
+        els.listenModeSelect.value = state.listenMode;
+        els.langSelect.value = state.lang;
+        els.rateRange.value = state.rate;
+        els.rateVal.textContent = `${state.rate.toFixed(2)}x`;
+        populateVoices();
+        runDiagnostics();
+        els.setupModal.classList.add("open");
+      });
+
+      els.closeSetupBtn.addEventListener("click", () => {
+        els.setupModal.classList.remove("open");
+      });
+
+      els.reqMicBtn.addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("getUserMedia not available in this environment.", "error");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+          showToast("Microphone access granted!", "success");
+          runDiagnostics();
+        } catch (err) {
+          showToast(`Mic denied: ${err.message}`, "error", 4500);
+          runDiagnostics();
+        }
+      });
+
+      els.testTtsBtn.addEventListener("click", () => {
+        speakCaller("One hundred and eighty! Game on.");
+      });
+
+      els.listenModeSelect.addEventListener("change", (e) => {
+        state.listenMode = e.target.value;
+        localStorage.setItem("darts_listen_mode", state.listenMode);
+        if (state.listenMode === "manual") stopListening();
+        updateMicUI();
+      });
+
+      els.langSelect.addEventListener("change", (e) => {
+        state.lang = e.target.value;
+        localStorage.setItem("darts_lang", state.lang);
+      });
+
+      els.voiceSelect.addEventListener("change", (e) => {
+        state.voiceURI = e.target.value;
+        localStorage.setItem("darts_voice_uri", state.voiceURI);
+        populateVoices();
+      });
+
+      els.rateRange.addEventListener("input", (e) => {
+        state.rate = parseFloat(e.target.value);
+        els.rateVal.textContent = `${state.rate.toFixed(2)}x`;
+        localStorage.setItem("darts_rate", String(state.rate));
+      });
+
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
